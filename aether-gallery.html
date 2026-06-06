@@ -1,0 +1,2245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Æther Gallery — Digital Art Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #080806;
+  --bg1: #0e0e0b;
+  --bg2: #141410;
+  --bg3: #1c1c17;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.12);
+  --border3: rgba(255,255,255,0.2);
+  --text: #f0ede4;
+  --text2: #a09d94;
+  --text3: #686560;
+  --gold: #c9a96e;
+  --gold2: #e8c98a;
+  --sage: #8eb4a0;
+  --rose: #c47a7a;
+  --blue: #6a9abf;
+  --r: 8px;
+  --r2: 12px;
+  --r3: 16px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+/* CUSTOM CURSOR */
+#cursor {
+  width: 10px; height: 10px;
+  background: var(--gold);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9999;
+  transition: transform 0.1s, opacity 0.2s;
+  mix-blend-mode: screen;
+}
+#cursor-ring {
+  width: 36px; height: 36px;
+  border: 1px solid rgba(201,169,110,0.4);
+  border-radius: 50%;
+  position: fixed;
+  pointer-events: none;
+  z-index: 9998;
+  transition: transform 0.18s ease, width 0.2s, height 0.2s, border-color 0.2s;
+}
+body:hover #cursor { opacity: 1; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--bg3); border-radius: 2px; }
+
+/* NOISE OVERLAY */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 1000;
+  opacity: 0.4;
+}
+
+/* NAV */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 48px;
+  height: 64px;
+  background: rgba(8,8,6,0.85);
+  backdrop-filter: blur(20px);
+  border-bottom: 0.5px solid var(--border);
+  transition: background 0.3s;
+}
+
+.nav-logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 400;
+  color: var(--text);
+  text-decoration: none;
+  letter-spacing: 0.02em;
+}
+.nav-logo em { color: var(--gold); font-style: italic; }
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  list-style: none;
+}
+
+.nav-links a {
+  color: var(--text2);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: color 0.2s;
+  position: relative;
+}
+
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -2px; left: 0; right: 0;
+  height: 0.5px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transition: transform 0.2s;
+}
+
+.nav-links a:hover { color: var(--text); }
+.nav-links a:hover::after { transform: scaleX(1); }
+.nav-links a.active { color: var(--text); }
+.nav-links a.active::after { transform: scaleX(1); }
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 20px;
+  border-radius: var(--r);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all 0.2s;
+  border: none;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--text2);
+  border: 0.5px solid var(--border2);
+}
+.btn-ghost:hover { color: var(--text); border-color: var(--border3); background: rgba(255,255,255,0.04); }
+
+.btn-primary {
+  background: var(--gold);
+  color: #1a1408;
+}
+.btn-primary:hover { background: var(--gold2); }
+
+/* PAGES */
+.page { display: none; padding-top: 64px; min-height: 100vh; }
+.page.active { display: block; }
+
+/* ANIMATIONS */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes shimmer {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+.animate { animation: fadeUp 0.6s ease both; }
+.animate-d1 { animation-delay: 0.1s; }
+.animate-d2 { animation-delay: 0.2s; }
+.animate-d3 { animation-delay: 0.3s; }
+.animate-d4 { animation-delay: 0.4s; }
+.animate-d5 { animation-delay: 0.5s; }
+
+/* ═══════════════════════ HOME ═══════════════════════ */
+
+.hero {
+  position: relative;
+  min-height: calc(100vh - 64px);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+#hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.35;
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  max-width: 700px;
+  padding: 80px 48px;
+}
+
+.hero-eyebrow {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--gold);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hero-eyebrow::before {
+  content: '';
+  width: 32px;
+  height: 0.5px;
+  background: var(--gold);
+}
+
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(48px, 6vw, 80px);
+  font-weight: 400;
+  line-height: 1.1;
+  margin-bottom: 28px;
+  color: var(--text);
+}
+.hero-title em { font-style: italic; color: var(--gold); }
+
+.hero-desc {
+  font-size: 16px;
+  color: var(--text2);
+  line-height: 1.75;
+  max-width: 480px;
+  margin-bottom: 40px;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hero-stats {
+  position: absolute;
+  right: 48px;
+  bottom: 60px;
+  display: flex;
+  gap: 40px;
+  z-index: 2;
+}
+
+.stat-item { text-align: center; }
+.stat-num {
+  font-family: 'Playfair Display', serif;
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--text);
+  display: block;
+}
+.stat-label {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+}
+
+.hero-scroll {
+  position: absolute;
+  bottom: 28px;
+  left: 48px;
+  z-index: 2;
+  font-size: 11px;
+  color: var(--text3);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.scroll-line {
+  width: 40px;
+  height: 0.5px;
+  background: var(--text3);
+  animation: shimmer 2s ease infinite;
+}
+
+/* MARQUEE */
+.marquee-section {
+  border-top: 0.5px solid var(--border);
+  border-bottom: 0.5px solid var(--border);
+  padding: 16px 0;
+  overflow: hidden;
+  background: var(--bg1);
+}
+.marquee-track {
+  display: flex;
+  gap: 48px;
+  animation: marquee 30s linear infinite;
+  width: max-content;
+}
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.marquee-item {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text3);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.marquee-dot {
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+/* FEATURED GRID */
+.section { padding: 80px 48px; }
+.section-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 40px;
+}
+.section-eyebrow {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.section-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 36px;
+  font-weight: 400;
+  color: var(--text);
+  line-height: 1.2;
+}
+
+.link-more {
+  color: var(--text2);
+  text-decoration: none;
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.2s;
+  cursor: pointer;
+}
+.link-more:hover { color: var(--gold); }
+.link-more svg { transition: transform 0.2s; }
+.link-more:hover svg { transform: translateX(4px); }
+
+.featured-bento {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr;
+  grid-template-rows: 300px 220px;
+  gap: 12px;
+}
+
+.art-cell {
+  border-radius: var(--r2);
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  border: 0.5px solid var(--border);
+  transition: border-color 0.3s, transform 0.3s;
+}
+.art-cell:hover { border-color: var(--border3); transform: translateY(-3px); }
+.art-cell:hover .art-overlay { opacity: 1; }
+.art-cell canvas { width: 100%; height: 100%; display: block; object-fit: cover; }
+
+.art-cell.span-col { grid-column: span 1; grid-row: span 2; }
+
+.art-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 50%);
+  opacity: 0;
+  transition: opacity 0.3s;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 20px;
+}
+
+.art-overlay-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  color: #fff;
+  margin-bottom: 4px;
+}
+.art-overlay-artist {
+  font-size: 12px;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 10px;
+}
+.art-overlay-tags { display: flex; gap: 6px; }
+.art-tag {
+  font-size: 10px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  border: 0.5px solid rgba(255,255,255,0.25);
+  color: rgba(255,255,255,0.7);
+}
+
+.art-likes {
+  position: absolute;
+  top: 12px; right: 12px;
+  background: rgba(0,0,0,0.6);
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 11px;
+  color: rgba(255,255,255,0.8);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  backdrop-filter: blur(8px);
+  transition: all 0.2s;
+  cursor: pointer;
+  border: none;
+}
+.art-likes:hover, .art-likes.liked { color: var(--rose); background: rgba(0,0,0,0.8); }
+.heart-icon { font-size: 13px; }
+
+/* CATEGORIES */
+.categories-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 10px;
+}
+
+.cat-card {
+  border-radius: var(--r2);
+  border: 0.5px solid var(--border);
+  padding: 20px 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  background: var(--bg1);
+  position: relative;
+  overflow: hidden;
+}
+.cat-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.cat-card:hover { border-color: var(--border2); transform: translateY(-2px); }
+.cat-card:hover::before { opacity: 1; }
+
+.cat-icon {
+  width: 44px; height: 44px;
+  border-radius: 10px;
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+.cat-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.cat-count { font-size: 11px; color: var(--text3); }
+
+/* ARTISTS SECTION */
+.artists-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.artist-card {
+  background: var(--bg1);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r2);
+  padding: 24px 20px;
+  transition: all 0.25s;
+  cursor: pointer;
+}
+.artist-card:hover { border-color: var(--border2); transform: translateY(-3px); background: var(--bg2); }
+
+.artist-avatar {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 22px;
+}
+.artist-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  font-weight: 400;
+  margin-bottom: 4px;
+}
+.artist-handle { font-size: 12px; color: var(--text3); margin-bottom: 12px; }
+.artist-genre {
+  font-size: 11px;
+  color: var(--gold);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 14px;
+}
+.artist-divider { height: 0.5px; background: var(--border); margin-bottom: 14px; }
+.artist-stats { display: flex; gap: 20px; }
+.a-stat { font-size: 12px; color: var(--text3); }
+.a-stat strong { display: block; font-size: 15px; font-weight: 500; color: var(--text); }
+
+/* TESTIMONIALS */
+.testimonials-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.testimonial-card {
+  background: var(--bg1);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r2);
+  padding: 28px;
+}
+.t-quote {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  font-style: italic;
+  color: var(--text);
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+.t-author { display: flex; align-items: center; gap: 12px; }
+.t-avatar {
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 500;
+}
+.t-name { font-size: 13px; font-weight: 500; }
+.t-role { font-size: 11px; color: var(--text3); }
+.t-stars { color: var(--gold); font-size: 12px; letter-spacing: 2px; margin-bottom: 14px; }
+
+/* CTA BANNER */
+.cta-banner {
+  margin: 0 48px 80px;
+  border-radius: var(--r3);
+  border: 0.5px solid var(--border2);
+  padding: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  overflow: hidden;
+  background: var(--bg1);
+}
+#cta-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.2;
+}
+.cta-content { position: relative; z-index: 2; }
+.cta-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 36px;
+  font-weight: 400;
+  margin-bottom: 12px;
+}
+.cta-title em { font-style: italic; color: var(--gold); }
+.cta-sub { color: var(--text2); font-size: 15px; max-width: 420px; }
+.cta-actions { position: relative; z-index: 2; display: flex; gap: 12px; }
+
+/* FOOTER */
+footer {
+  border-top: 0.5px solid var(--border);
+  padding: 60px 48px 32px;
+  background: var(--bg1);
+}
+.footer-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 48px;
+  margin-bottom: 48px;
+}
+.footer-brand-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+.footer-brand-name em { color: var(--gold); font-style: italic; }
+.footer-desc { font-size: 13px; color: var(--text2); line-height: 1.7; max-width: 280px; margin-bottom: 24px; }
+.footer-social { display: flex; gap: 10px; }
+.social-btn {
+  width: 36px; height: 36px;
+  border-radius: var(--r);
+  border: 0.5px solid var(--border2);
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+.social-btn:hover { border-color: var(--border3); color: var(--text); background: var(--bg2); }
+.footer-col-title {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text3);
+  margin-bottom: 20px;
+}
+.footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.footer-links a {
+  color: var(--text2);
+  text-decoration: none;
+  font-size: 13px;
+  transition: color 0.2s;
+  cursor: pointer;
+}
+.footer-links a:hover { color: var(--text); }
+.footer-bottom {
+  border-top: 0.5px solid var(--border);
+  padding-top: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--text3);
+}
+
+/* ═══════════════════════ GALLERY PAGE ═══════════════════════ */
+
+.page-hero {
+  padding: 60px 48px 40px;
+  border-bottom: 0.5px solid var(--border);
+  background: var(--bg1);
+}
+.page-hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 48px;
+  font-weight: 400;
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+.page-hero-title em { font-style: italic; color: var(--gold); }
+.page-hero-sub { color: var(--text2); font-size: 15px; }
+
+.gallery-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 48px;
+  border-bottom: 0.5px solid var(--border);
+  gap: 16px;
+}
+
+.filter-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.filter-pill {
+  padding: 6px 16px;
+  border-radius: 20px;
+  border: 0.5px solid var(--border);
+  background: transparent;
+  color: var(--text2);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.filter-pill:hover { border-color: var(--border2); color: var(--text); }
+.filter-pill.active {
+  background: rgba(201,169,110,0.12);
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.sort-select {
+  background: var(--bg1);
+  border: 0.5px solid var(--border2);
+  border-radius: var(--r);
+  color: var(--text2);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 12px;
+  padding: 6px 12px;
+  cursor: pointer;
+  outline: none;
+}
+
+.gallery-main {
+  padding: 32px 48px;
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.gallery-card {
+  border-radius: var(--r2);
+  overflow: hidden;
+  border: 0.5px solid var(--border);
+  background: var(--bg1);
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.gallery-card:hover { border-color: var(--border2); transform: translateY(-4px); }
+.gallery-card:hover .gc-overlay { opacity: 1; }
+
+.gc-canvas-wrap { position: relative; overflow: hidden; }
+.gc-canvas-wrap canvas { width: 100%; display: block; }
+.gc-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.2s;
+  gap: 12px;
+}
+.gc-action-btn {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  border: 0.5px solid rgba(255,255,255,0.3);
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  transition: background 0.2s;
+  backdrop-filter: blur(4px);
+}
+.gc-action-btn:hover { background: rgba(255,255,255,0.3); }
+
+.gc-info { padding: 14px 16px; }
+.gc-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 14px;
+  margin-bottom: 4px;
+}
+.gc-artist { font-size: 12px; color: var(--text3); margin-bottom: 10px; }
+.gc-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.gc-tag {
+  font-size: 10px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: var(--bg3);
+  color: var(--text3);
+  border: 0.5px solid var(--border);
+}
+.gc-likes {
+  background: none;
+  border: none;
+  color: var(--text3);
+  font-size: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: 'DM Sans', sans-serif;
+  transition: color 0.2s;
+}
+.gc-likes:hover, .gc-likes.liked { color: var(--rose); }
+
+/* LOAD MORE */
+.load-more-wrap { text-align: center; padding: 40px 0; }
+
+/* ═══════════════════════ ARTISTS PAGE ═══════════════════════ */
+
+.artists-page-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.artist-full-card {
+  background: var(--bg1);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r2);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.artist-full-card:hover { border-color: var(--border2); transform: translateY(-3px); }
+
+.afc-banner {
+  height: 100px;
+  position: relative;
+  overflow: hidden;
+}
+.afc-banner canvas { width: 100%; height: 100%; display: block; }
+
+.afc-body { padding: 0 20px 20px; }
+.afc-avatar {
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 20px;
+  margin-top: -28px;
+  margin-bottom: 12px;
+  border: 3px solid var(--bg1);
+}
+.afc-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 17px;
+  margin-bottom: 2px;
+}
+.afc-handle { font-size: 11px; color: var(--text3); margin-bottom: 6px; }
+.afc-bio { font-size: 12px; color: var(--text2); line-height: 1.6; margin-bottom: 14px; }
+.afc-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.afc-tag {
+  font-size: 10px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  border: 0.5px solid var(--border);
+  color: var(--text3);
+}
+.afc-stats { display: flex; gap: 0; border-top: 0.5px solid var(--border); margin: 0 -20px; padding: 14px 20px 0; }
+.afc-stat { flex: 1; text-align: center; }
+.afc-stat strong { display: block; font-size: 16px; font-weight: 500; }
+.afc-stat span { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: 0.06em; }
+.afc-divider { width: 0.5px; background: var(--border); }
+
+/* ═══════════════════════ SUBMIT PAGE ═══════════════════════ */
+
+.submit-layout {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 32px;
+  padding: 40px 48px;
+  align-items: start;
+}
+
+.form-card {
+  background: var(--bg1);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r2);
+  padding: 36px;
+}
+
+.form-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 26px;
+  margin-bottom: 6px;
+}
+.form-subtitle { font-size: 13px; color: var(--text2); margin-bottom: 32px; }
+
+.form-group { margin-bottom: 20px; }
+.form-label {
+  display: block;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text3);
+  margin-bottom: 8px;
+}
+.form-input, .form-select, .form-textarea {
+  width: 100%;
+  background: var(--bg);
+  border: 0.5px solid var(--border2);
+  border-radius: var(--r);
+  color: var(--text);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  padding: 11px 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--gold);
+}
+.form-input::placeholder, .form-textarea::placeholder { color: var(--text3); }
+.form-select option { background: var(--bg1); }
+.form-textarea { resize: vertical; min-height: 100px; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+.drop-zone {
+  border: 1px dashed var(--border2);
+  border-radius: var(--r2);
+  padding: 48px 24px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+.drop-zone:hover {
+  border-color: var(--gold);
+  background: rgba(201,169,110,0.03);
+}
+.dz-icon { font-size: 32px; color: var(--text3); margin-bottom: 12px; }
+.dz-title { font-size: 14px; color: var(--text); margin-bottom: 6px; }
+.dz-sub { font-size: 12px; color: var(--text3); }
+.dz-highlight { color: var(--gold); }
+#file-input { display: none; }
+#preview-img { display: none; width: 100%; border-radius: var(--r); margin-top: 12px; }
+
+.tag-selector { display: flex; gap: 8px; flex-wrap: wrap; }
+.tag-sel-btn {
+  padding: 5px 14px;
+  border-radius: 20px;
+  border: 0.5px solid var(--border);
+  background: transparent;
+  color: var(--text2);
+  font-size: 12px;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.tag-sel-btn:hover { border-color: var(--border2); }
+.tag-sel-btn.selected { background: rgba(201,169,110,0.12); border-color: var(--gold); color: var(--gold); }
+
+.btn-submit-full {
+  width: 100%;
+  background: var(--gold);
+  color: #1a1408;
+  border: none;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 14px;
+  border-radius: var(--r);
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 8px;
+}
+.btn-submit-full:hover { background: var(--gold2); transform: translateY(-1px); }
+
+.submit-sidebar {}
+.sidebar-card {
+  background: var(--bg1);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r2);
+  padding: 24px;
+  margin-bottom: 16px;
+}
+.sidebar-title {
+  font-size: 13px;
+  font-weight: 500;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+}
+.sidebar-title .icon { font-size: 16px; color: var(--gold); }
+.guidelines-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.guidelines-list li {
+  font-size: 12px;
+  color: var(--text2);
+  padding-left: 16px;
+  position: relative;
+}
+.guidelines-list li::before {
+  content: '→';
+  position: absolute;
+  left: 0;
+  color: var(--gold);
+  font-size: 11px;
+}
+
+.format-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.format-chip {
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 0.5px solid var(--border);
+  font-size: 11px;
+  font-family: 'DM Mono', monospace;
+  color: var(--text3);
+}
+
+/* ═══════════════════════ ABOUT PAGE ═══════════════════════ */
+
+.about-hero {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  min-height: 420px;
+  border-bottom: 0.5px solid var(--border);
+}
+.about-hero-left { padding: 80px 48px; display: flex; flex-direction: column; justify-content: center; }
+.about-hero-right { position: relative; overflow: hidden; }
+#about-canvas { width: 100%; height: 100%; display: block; }
+
+.about-statement {
+  font-family: 'Playfair Display', serif;
+  font-size: 40px;
+  font-weight: 400;
+  line-height: 1.2;
+  margin-bottom: 24px;
+}
+.about-statement em { color: var(--gold); font-style: italic; }
+.about-text { font-size: 15px; color: var(--text2); line-height: 1.8; }
+
+.values-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  background: var(--border);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r2);
+  overflow: hidden;
+  margin-top: 0;
+}
+.value-item {
+  background: var(--bg1);
+  padding: 36px 32px;
+}
+.value-icon { font-size: 28px; margin-bottom: 16px; }
+.value-name {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+.value-desc { font-size: 13px; color: var(--text2); line-height: 1.7; }
+
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.team-card {
+  background: var(--bg1);
+  border: 0.5px solid var(--border);
+  border-radius: var(--r2);
+  padding: 28px 20px;
+  text-align: center;
+}
+.team-avatar {
+  width: 72px; height: 72px;
+  border-radius: 50%;
+  margin: 0 auto 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Playfair Display', serif;
+  font-style: italic;
+  font-size: 24px;
+}
+.team-name { font-family: 'Playfair Display', serif; font-size: 16px; margin-bottom: 4px; }
+.team-role { font-size: 12px; color: var(--text3); margin-bottom: 12px; }
+.team-bio { font-size: 12px; color: var(--text2); line-height: 1.6; }
+
+.timeline { position: relative; padding: 0 48px; }
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 48px;
+  top: 0; bottom: 0;
+  width: 0.5px;
+  background: var(--border);
+}
+.timeline-item { display: flex; gap: 48px; padding: 32px 0; position: relative; padding-left: 40px; }
+.timeline-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--gold);
+  position: absolute;
+  left: -5px;
+  top: 40px;
+  flex-shrink: 0;
+}
+.timeline-year {
+  font-family: 'DM Mono', monospace;
+  font-size: 13px;
+  color: var(--gold);
+  min-width: 50px;
+  padding-top: 2px;
+}
+.timeline-content {}
+.timeline-title { font-family: 'Playfair Display', serif; font-size: 20px; margin-bottom: 8px; }
+.timeline-desc { font-size: 13px; color: var(--text2); line-height: 1.7; max-width: 580px; }
+
+/* MODAL */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 800;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(8px);
+}
+.modal-overlay.open { display: flex; animation: fadeIn 0.2s ease; }
+.modal {
+  background: var(--bg1);
+  border: 0.5px solid var(--border2);
+  border-radius: var(--r3);
+  width: 90%;
+  max-width: 760px;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: fadeUp 0.25s ease;
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 24px;
+  border-bottom: 0.5px solid var(--border);
+}
+.modal-title { font-family: 'Playfair Display', serif; font-size: 20px; }
+.modal-close {
+  width: 32px; height: 32px;
+  border-radius: var(--r);
+  border: 0.5px solid var(--border2);
+  background: transparent;
+  color: var(--text2);
+  cursor: pointer;
+  font-size: 18px;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s;
+}
+.modal-close:hover { background: var(--bg2); color: var(--text); }
+.modal-body { padding: 24px; }
+.modal-canvas { width: 100%; border-radius: var(--r); margin-bottom: 20px; display: block; }
+.modal-meta { display: flex; gap: 24px; margin-bottom: 16px; flex-wrap: wrap; }
+.modal-meta-item { font-size: 13px; }
+.modal-meta-label { color: var(--text3); margin-right: 6px; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; }
+.modal-desc { font-size: 14px; color: var(--text2); line-height: 1.75; border-top: 0.5px solid var(--border); padding-top: 16px; margin-top: 16px; }
+
+/* SUCCESS STATE */
+.success-state { display: none; text-align: center; padding: 80px 40px; }
+.success-icon { font-size: 48px; color: var(--sage); margin-bottom: 16px; }
+.success-title { font-family: 'Playfair Display', serif; font-size: 28px; margin-bottom: 8px; }
+.success-sub { color: var(--text2); font-size: 14px; }
+
+/* NOTIFICATION */
+.toast {
+  position: fixed;
+  bottom: 32px; right: 32px;
+  background: var(--bg2);
+  border: 0.5px solid var(--border2);
+  border-radius: var(--r);
+  padding: 14px 20px;
+  font-size: 13px;
+  color: var(--text);
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.3s;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+}
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast-icon { font-size: 16px; }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- NAV -->
+<nav id="main-nav">
+  <a class="nav-logo" href="#" onclick="navigate('home')">Æ<em>ther</em></a>
+  <ul class="nav-links">
+    <li><a href="#" onclick="navigate('home')" id="nav-home" class="active">Home</a></li>
+    <li><a href="#" onclick="navigate('gallery')" id="nav-gallery">Gallery</a></li>
+    <li><a href="#" onclick="navigate('artists')" id="nav-artists">Artists</a></li>
+    <li><a href="#" onclick="navigate('submit')" id="nav-submit">Submit Work</a></li>
+    <li><a href="#" onclick="navigate('about')" id="nav-about">About</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn btn-ghost" onclick="showToast('🔮 Sign in coming soon!')">Sign In</button>
+    <button class="btn btn-primary" onclick="navigate('submit')">Upload Art</button>
+  </div>
+</nav>
+
+<!-- ═══════════════════════ HOME PAGE ═══════════════════════ -->
+<div id="page-home" class="page active">
+  <section class="hero">
+    <canvas id="hero-canvas"></canvas>
+    <div class="hero-content">
+      <div class="hero-eyebrow animate">Digital Art Platform</div>
+      <h1 class="hero-title animate animate-d1">Where <em>Digital</em><br>Art Finds Its<br>Audience</h1>
+      <p class="hero-desc animate animate-d2">Æther Gallery is the premier destination for digital creators and collectors. Discover extraordinary works, connect with visionary artists, and showcase your creative universe.</p>
+      <div class="hero-actions animate animate-d3">
+        <button class="btn btn-primary" onclick="navigate('gallery')">Explore Gallery →</button>
+        <button class="btn btn-ghost" onclick="navigate('submit')">Submit Your Work</button>
+      </div>
+    </div>
+    <div class="hero-stats animate animate-d4">
+      <div class="stat-item"><span class="stat-num">4.2k</span><span class="stat-label">Artworks</span></div>
+      <div class="stat-item"><span class="stat-num">847</span><span class="stat-label">Artists</span></div>
+      <div class="stat-item"><span class="stat-num">92k</span><span class="stat-label">Visitors</span></div>
+    </div>
+    <div class="hero-scroll"><div class="scroll-line"></div>Scroll to explore</div>
+  </section>
+
+  <div class="marquee-section">
+    <div class="marquee-track" id="marquee-track"></div>
+  </div>
+
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">Curated selection</div>
+        <h2 class="section-title">Editor's Picks</h2>
+      </div>
+      <a class="link-more" onclick="navigate('gallery')">View all works <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8M7 3l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></a>
+    </div>
+    <div class="featured-bento" id="featured-bento"></div>
+  </section>
+
+  <section class="section" style="padding-top:0;">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">Browse by style</div>
+        <h2 class="section-title">Categories</h2>
+      </div>
+    </div>
+    <div class="categories-row">
+      <div class="cat-card" onclick="navigate('gallery')">
+        <div class="cat-icon" style="background:rgba(201,169,110,0.12);">🌀</div>
+        <div class="cat-name">Abstract</div>
+        <div class="cat-count">624 works</div>
+      </div>
+      <div class="cat-card" onclick="navigate('gallery')">
+        <div class="cat-icon" style="background:rgba(106,154,191,0.12);">💎</div>
+        <div class="cat-name">3D Render</div>
+        <div class="cat-count">381 works</div>
+      </div>
+      <div class="cat-card" onclick="navigate('gallery')">
+        <div class="cat-icon" style="background:rgba(142,180,160,0.12);">🌿</div>
+        <div class="cat-name">Generative</div>
+        <div class="cat-count">512 works</div>
+      </div>
+      <div class="cat-card" onclick="navigate('gallery')">
+        <div class="cat-icon" style="background:rgba(196,122,122,0.12);">👾</div>
+        <div class="cat-name">Pixel Art</div>
+        <div class="cat-count">298 works</div>
+      </div>
+      <div class="cat-card" onclick="navigate('gallery')">
+        <div class="cat-icon" style="background:rgba(201,169,110,0.12);">✏️</div>
+        <div class="cat-name">Illustration</div>
+        <div class="cat-count">743 works</div>
+      </div>
+      <div class="cat-card" onclick="navigate('gallery')">
+        <div class="cat-icon" style="background:rgba(142,180,160,0.12);">📷</div>
+        <div class="cat-name">Photography</div>
+        <div class="cat-count">417 works</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0; background:var(--bg1); border-top:0.5px solid var(--border);">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">Meet the creators</div>
+        <h2 class="section-title">Featured Artists</h2>
+      </div>
+      <a class="link-more" onclick="navigate('artists')">All artists <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M3 7h8M7 3l4 4-4 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg></a>
+    </div>
+    <div class="artists-row" id="home-artists"></div>
+  </section>
+
+  <section class="section" style="padding-top:0;">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">Community voices</div>
+        <h2 class="section-title">What People Say</h2>
+      </div>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial-card">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-quote">"Æther Gallery transformed how I share my generative art. The curation quality here is unlike any other platform — my work found an audience that truly appreciates it."</p>
+        <div class="t-author">
+          <div class="t-avatar" style="background:rgba(201,169,110,0.15);color:var(--gold);">L</div>
+          <div><div class="t-name">Luna Marchetti</div><div class="t-role">Generative Artist</div></div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-quote">"The interface is breathtaking. As a collector, I've discovered dozens of incredible artists I wouldn't have found elsewhere. The dark aesthetic perfectly showcases digital work."</p>
+        <div class="t-author">
+          <div class="t-avatar" style="background:rgba(106,154,191,0.15);color:var(--blue);">M</div>
+          <div><div class="t-name">Marcus Chen</div><div class="t-role">Art Collector</div></div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="t-stars">★★★★★</div>
+        <p class="t-quote">"Finally, a gallery that understands digital art. The submission process is seamless and the community feedback is thoughtful and constructive. My favorite platform."</p>
+        <div class="t-author">
+          <div class="t-avatar" style="background:rgba(142,180,160,0.15);color:var(--sage);">P</div>
+          <div><div class="t-name">Petra Holst</div><div class="t-role">Digital Illustrator</div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="cta-banner">
+    <canvas id="cta-canvas"></canvas>
+    <div class="cta-content">
+      <h2 class="cta-title">Ready to share your <em>vision</em>?</h2>
+      <p class="cta-sub">Join thousands of digital artists who have made Æther Gallery their creative home. Submissions are free and always open.</p>
+    </div>
+    <div class="cta-actions">
+      <button class="btn btn-primary" onclick="navigate('submit')">Start Submitting</button>
+      <button class="btn btn-ghost" onclick="navigate('about')">Learn More</button>
+    </div>
+  </div>
+
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-name">Æ<em>ther</em> Gallery</div>
+        <p class="footer-desc">The premier destination for digital art — where creators and collectors discover extraordinary works and connect with visionary artists worldwide.</p>
+        <div class="footer-social">
+          <a class="social-btn" onclick="showToast('Opening Twitter...')">𝕏</a>
+          <a class="social-btn" onclick="showToast('Opening Instagram...')">◻</a>
+          <a class="social-btn" onclick="showToast('Opening Discord...')">◈</a>
+          <a class="social-btn" onclick="showToast('Opening Behance...')">⊞</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Explore</div>
+        <ul class="footer-links">
+          <li><a onclick="navigate('gallery')">Gallery</a></li>
+          <li><a onclick="navigate('artists')">Artists</a></li>
+          <li><a onclick="showToast('Collections coming soon!')">Collections</a></li>
+          <li><a onclick="showToast('Exhibitions coming soon!')">Exhibitions</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Create</div>
+        <ul class="footer-links">
+          <li><a onclick="navigate('submit')">Submit Work</a></li>
+          <li><a onclick="showToast('Artist profiles coming soon!')">Artist Profile</a></li>
+          <li><a onclick="showToast('Guidelines loading...')">Guidelines</a></li>
+          <li><a onclick="showToast('Resources loading...')">Resources</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Company</div>
+        <ul class="footer-links">
+          <li><a onclick="navigate('about')">About</a></li>
+          <li><a onclick="showToast('Blog coming soon!')">Blog</a></li>
+          <li><a onclick="showToast('Privacy policy loading...')">Privacy</a></li>
+          <li><a onclick="showToast('Terms loading...')">Terms</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Æther Gallery. All rights reserved.</span>
+      <span style="font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.06em;">v2.4.0 · Built with passion</span>
+    </div>
+  </footer>
+</div>
+
+<!-- ═══════════════════════ GALLERY PAGE ═══════════════════════ -->
+<div id="page-gallery" class="page">
+  <div class="page-hero">
+    <div class="page-hero-title">The <em>Collection</em></div>
+    <div class="page-hero-sub">Discover 4,200+ digital artworks from 847 artists worldwide</div>
+  </div>
+  <div class="gallery-toolbar">
+    <div class="filter-bar">
+      <span style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:0.1em;margin-right:4px;">Filter</span>
+      <button class="filter-pill active" onclick="filterGallery(this,'all')">All</button>
+      <button class="filter-pill" onclick="filterGallery(this,'abstract')">Abstract</button>
+      <button class="filter-pill" onclick="filterGallery(this,'3d')">3D Render</button>
+      <button class="filter-pill" onclick="filterGallery(this,'pixel')">Pixel Art</button>
+      <button class="filter-pill" onclick="filterGallery(this,'generative')">Generative</button>
+      <button class="filter-pill" onclick="filterGallery(this,'illustration')">Illustration</button>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <select class="sort-select" onchange="showToast('Sorting: '+this.value)">
+        <option>Most Recent</option>
+        <option>Most Liked</option>
+        <option>Most Viewed</option>
+        <option>A–Z</option>
+      </select>
+    </div>
+  </div>
+  <div class="gallery-main">
+    <div class="gallery-grid" id="gallery-grid"></div>
+    <div class="load-more-wrap">
+      <button class="btn btn-ghost" onclick="loadMoreGallery()">Load More Works</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ ARTISTS PAGE ═══════════════════════ -->
+<div id="page-artists" class="page">
+  <div class="page-hero">
+    <div class="page-hero-title"><em>The Artists</em></div>
+    <div class="page-hero-sub">847 creators pushing the boundaries of digital art</div>
+  </div>
+  <div style="padding:16px 48px;border-bottom:0.5px solid var(--border);">
+    <div class="filter-bar">
+      <button class="filter-pill active" onclick="setArtistFilter(this)">All</button>
+      <button class="filter-pill" onclick="setArtistFilter(this)">Abstract</button>
+      <button class="filter-pill" onclick="setArtistFilter(this)">Generative</button>
+      <button class="filter-pill" onclick="setArtistFilter(this)">3D</button>
+      <button class="filter-pill" onclick="setArtistFilter(this)">Pixel</button>
+      <button class="filter-pill" onclick="setArtistFilter(this)">Illustration</button>
+    </div>
+  </div>
+  <div class="section">
+    <div class="artists-page-grid" id="artists-grid"></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ SUBMIT PAGE ═══════════════════════ -->
+<div id="page-submit" class="page">
+  <div class="page-hero">
+    <div class="page-hero-title">Submit Your <em>Work</em></div>
+    <div class="page-hero-sub">Share your digital art with the Æther community</div>
+  </div>
+  <div class="submit-layout">
+    <div>
+      <div class="form-card" id="submit-form-card">
+        <h2 class="form-title">Upload Artwork</h2>
+        <p class="form-subtitle">Fill in the details below to add your work to the gallery</p>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Artwork Title *</label>
+            <input class="form-input" type="text" placeholder="e.g. Chromatic Dissolution No. 9" id="art-title">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Artist Name *</label>
+            <input class="form-input" type="text" placeholder="Your name or alias" id="art-artist">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Artwork File *</label>
+          <div class="drop-zone" onclick="document.getElementById('file-input').click()" id="drop-zone">
+            <div class="dz-icon">⬆</div>
+            <div class="dz-title">Drop your image here or <span class="dz-highlight">browse</span></div>
+            <div class="dz-sub">PNG, JPG, WEBP, GIF · Max 20 MB</div>
+            <img id="preview-img" alt="preview">
+          </div>
+          <input type="file" id="file-input" accept="image/*" onchange="handleFileSelect(event)">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Category *</label>
+            <select class="form-select" id="art-category">
+              <option value="">Select category</option>
+              <option>Abstract</option>
+              <option>3D Render</option>
+              <option>Pixel Art</option>
+              <option>Generative</option>
+              <option>Illustration</option>
+              <option>Photography</option>
+              <option>Mixed Media</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Year Created</label>
+            <input class="form-input" type="number" placeholder="2025" min="1990" max="2030" value="2025">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description</label>
+          <textarea class="form-textarea" placeholder="Tell us about this artwork — your process, inspiration, or story behind it..." id="art-desc"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tags</label>
+          <div class="tag-selector" id="tag-selector">
+            <button class="tag-sel-btn" onclick="toggleTag(this)">Abstract</button>
+            <button class="tag-sel-btn" onclick="toggleTag(this)">Generative</button>
+            <button class="tag-sel-btn" onclick="toggleTag(this)">Colorful</button>
+            <button class="tag-sel-btn" onclick="toggleTag(this)">Dark</button>
+            <button class="tag-sel-btn" onclick="toggleTag(this)">Minimal</button>
+            <button class="tag-sel-btn" onclick="toggleTag(this)">Surreal</button>
+            <button class="tag-sel-btn" onclick="toggleTag(this)">Neon</button>
+            <button class="tag-sel-btn" onclick="toggleTag(this)">Nature</button>
+            <button class="tag-sel-btn" onclick="toggleTag(this)">Geometric</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tools / Software Used</label>
+          <input class="form-input" type="text" placeholder="e.g. Blender, Processing, Photoshop, p5.js...">
+        </div>
+        <button class="btn-submit-full" onclick="submitArtwork()">Submit Artwork →</button>
+      </div>
+      <div class="success-state" id="success-state">
+        <div class="success-icon">✓</div>
+        <h3 class="success-title">Artwork Submitted!</h3>
+        <p class="success-sub">Your work will appear in the gallery after our curation review. This usually takes 1–2 business days.</p>
+        <button class="btn btn-primary" style="margin-top:24px;" onclick="resetForm()">Submit Another</button>
+      </div>
+    </div>
+    <div class="submit-sidebar">
+      <div class="sidebar-card">
+        <div class="sidebar-title"><span class="icon">◈</span> Submission Guidelines</div>
+        <ul class="guidelines-list">
+          <li>Your own original digital artwork only</li>
+          <li>Minimum resolution: 1200 × 800 px</li>
+          <li>Artwork must be entirely your own creation</li>
+          <li>No watermarks or signatures on submission files</li>
+          <li>Stock images or heavy photo manipulation must be disclosed</li>
+          <li>AI-assisted art is welcome with proper disclosure</li>
+          <li>All styles and mediums are considered</li>
+        </ul>
+      </div>
+      <div class="sidebar-card">
+        <div class="sidebar-title"><span class="icon">◉</span> Accepted Formats</div>
+        <div class="format-chips">
+          <div class="format-chip">PNG</div>
+          <div class="format-chip">JPG</div>
+          <div class="format-chip">WEBP</div>
+          <div class="format-chip">GIF</div>
+          <div class="format-chip">TIFF</div>
+        </div>
+        <p style="font-size:12px;color:var(--text3);margin-top:12px;">Files over 20 MB will be automatically compressed. We recommend submitting at full quality.</p>
+      </div>
+      <div class="sidebar-card">
+        <div class="sidebar-title"><span class="icon">◆</span> Review Process</div>
+        <p style="font-size:12px;color:var(--text2);line-height:1.7;">Our team of curators reviews each submission within 1–2 business days. You'll receive an email once your work is approved and live. All submissions are treated with care.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════ ABOUT PAGE ═══════════════════════ -->
+<div id="page-about" class="page">
+  <div class="about-hero">
+    <div class="about-hero-left">
+      <div class="section-eyebrow">Our mission</div>
+      <h2 class="about-statement">Art without <em>borders</em>, expression without limits</h2>
+      <p class="about-text">Æther Gallery was born from a simple belief: digital art deserves the same reverence as any other form of human expression. We built a platform where creators and collectors can meet on equal terms — where the work speaks first.</p>
+    </div>
+    <div class="about-hero-right">
+      <canvas id="about-canvas"></canvas>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">What we believe</div>
+        <h2 class="section-title">Our Values</h2>
+      </div>
+    </div>
+    <div class="values-grid">
+      <div class="value-item">
+        <div class="value-icon">◈</div>
+        <div class="value-name">Curation</div>
+        <p class="value-desc">We believe in quality over quantity. Every work in our gallery is reviewed by our team to maintain a high standard that benefits both artists and visitors.</p>
+      </div>
+      <div class="value-item">
+        <div class="value-icon">◉</div>
+        <div class="value-name">Community</div>
+        <p class="value-desc">Art thrives in connection. We foster a supportive environment where artists can grow, collaborate, and inspire one another across disciplines and styles.</p>
+      </div>
+      <div class="value-item">
+        <div class="value-icon">◆</div>
+        <div class="value-name">Accessibility</div>
+        <p class="value-desc">Great art should be accessible to everyone. Æther Gallery is free to browse, and submissions are always open to artists at every stage of their journey.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0; background:var(--bg1); border-top:0.5px solid var(--border);">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">The people behind it</div>
+        <h2 class="section-title">Our Team</h2>
+      </div>
+    </div>
+    <div class="team-grid">
+      <div class="team-card">
+        <div class="team-avatar" style="background:rgba(201,169,110,0.15);color:var(--gold);">E</div>
+        <div class="team-name">Elena Vasquez</div>
+        <div class="team-role">Founder & Creative Director</div>
+        <p class="team-bio">Former gallery curator with 12 years in contemporary art. Believes digital art is the defining medium of our era.</p>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar" style="background:rgba(142,180,160,0.15);color:var(--sage);">K</div>
+        <div class="team-name">Kai Nakamura</div>
+        <div class="team-role">Head of Technology</div>
+        <p class="team-bio">Full-stack engineer and generative artist. Built the platform from scratch and maintains its distinctive aesthetic infrastructure.</p>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar" style="background:rgba(106,154,191,0.15);color:var(--blue);">A</div>
+        <div class="team-name">Amara Okafor</div>
+        <div class="team-role">Head of Curation</div>
+        <p class="team-bio">Digital art critic and essayist. Reviews every submission and champions underrepresented voices in the digital art space.</p>
+      </div>
+      <div class="team-card">
+        <div class="team-avatar" style="background:rgba(196,122,122,0.15);color:var(--rose);">T</div>
+        <div class="team-name">Theo Bergmann</div>
+        <div class="team-role">Community Manager</div>
+        <p class="team-bio">Former artist turned community builder. Nurtures relationships between creators and ensures every voice is heard.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0;">
+    <div class="section-header">
+      <div>
+        <div class="section-eyebrow">How we got here</div>
+        <h2 class="section-title">Our Story</h2>
+      </div>
+    </div>
+    <div class="timeline">
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-year">2021</div>
+        <div class="timeline-content">
+          <div class="timeline-title">The Idea Takes Shape</div>
+          <p class="timeline-desc">Elena Vasquez, frustrated with how existing platforms presented digital art, sketches the first designs for Æther Gallery on a napkin during a gallery opening in Berlin. The core idea: a platform that treats digital art with the same reverence as physical work.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-year">2022</div>
+        <div class="timeline-content">
+          <div class="timeline-title">Private Beta Launch</div>
+          <p class="timeline-desc">With Kai Nakamura joining as technical co-founder, the first version of Æther launches privately to 50 carefully selected artists. The response is overwhelming — within three months, the waitlist exceeds 2,000 creators.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-year">2023</div>
+        <div class="timeline-content">
+          <div class="timeline-title">Public Launch & Recognition</div>
+          <p class="timeline-desc">Æther opens to the public. Within six months, over 500 artists have submitted work and the platform wins the Digital Arts Platform of the Year award from Creative Review. Amara Okafor joins to lead curation.</p>
+        </div>
+      </div>
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-year">2025</div>
+        <div class="timeline-content">
+          <div class="timeline-title">A Community of Thousands</div>
+          <p class="timeline-desc">Today Æther Gallery hosts over 4,200 artworks from 847 artists across 60 countries. With 92,000 monthly visitors and growing, we remain committed to the original mission: giving digital art the home it deserves.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-name">Æ<em>ther</em> Gallery</div>
+        <p class="footer-desc">The premier destination for digital art — where creators and collectors discover extraordinary works and connect with visionary artists worldwide.</p>
+        <div class="footer-social">
+          <a class="social-btn" onclick="showToast('𝕏 Twitter')">𝕏</a>
+          <a class="social-btn" onclick="showToast('Instagram')">◻</a>
+          <a class="social-btn" onclick="showToast('Discord')">◈</a>
+          <a class="social-btn" onclick="showToast('Behance')">⊞</a>
+        </div>
+      </div>
+      <div>
+        <div class="footer-col-title">Explore</div>
+        <ul class="footer-links">
+          <li><a onclick="navigate('gallery')">Gallery</a></li>
+          <li><a onclick="navigate('artists')">Artists</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Create</div>
+        <ul class="footer-links">
+          <li><a onclick="navigate('submit')">Submit Work</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title">Company</div>
+        <ul class="footer-links">
+          <li><a onclick="navigate('about')">About</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 Æther Gallery. All rights reserved.</span>
+      <span style="font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.06em;">v2.4.0</span>
+    </div>
+  </footer>
+</div>
+
+<!-- ARTWORK MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-title">Artwork</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <canvas class="modal-canvas" id="modal-canvas" width="712" height="360"></canvas>
+      <div class="modal-meta" id="modal-meta"></div>
+      <div class="modal-desc" id="modal-desc"></div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toast-icon">✦</span>
+  <span id="toast-msg">Notification</span>
+</div>
+
+<script>
+// CURSOR
+const cur = document.getElementById('cursor');
+const curRing = document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{
+  mx=e.clientX; my=e.clientY;
+  cur.style.transform=`translate(${mx-5}px,${my-5}px)`;
+});
+(function animRing(){
+  rx+=(mx-rx)*0.12; ry+=(my-ry)*0.12;
+  curRing.style.transform=`translate(${rx-18}px,${ry-18}px)`;
+  requestAnimationFrame(animRing);
+})();
+document.querySelectorAll('button,a,[class*="card"],[class*="btn"]').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{ curRing.style.width='54px';curRing.style.height='54px';curRing.style.borderColor='rgba(201,169,110,0.7)'; });
+  el.addEventListener('mouseleave',()=>{ curRing.style.width='36px';curRing.style.height='36px';curRing.style.borderColor='rgba(201,169,110,0.4)'; });
+});
+
+// SEEDED RNG
+const rng = s => { let v=s; return ()=>{ v=(v*1664525+1013904223)&0xffffffff; return (v>>>0)/4294967296; }; };
+
+// ART STYLES
+function drawArt(canvas, seed, style, w, h) {
+  if(!canvas) return;
+  canvas.width = w||canvas.offsetWidth||400;
+  canvas.height = h||canvas.offsetHeight||300;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const r = rng(seed);
+  ctx.clearRect(0,0,W,H);
+
+  const styles = {
+    chromatic: ()=>{
+      ctx.fillStyle='#0d0a14'; ctx.fillRect(0,0,W,H);
+      for(let i=0;i<80;i++){
+        const x=r()*W,y=r()*H,rad=r()*W*0.3+20;
+        const hue=r()*360;
+        const g=ctx.createRadialGradient(x,y,0,x,y,rad);
+        g.addColorStop(0,`hsla(${hue},85%,65%,0.3)`);
+        g.addColorStop(1,`hsla(${hue+60},70%,40%,0)`);
+        ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,rad,0,Math.PI*2); ctx.fill();
+      }
+      for(let i=0;i<1200;i++){ ctx.fillStyle=`rgba(255,255,255,${r()*0.35})`; ctx.fillRect(r()*W,r()*H,r()*4,1); }
+    },
+    neon: ()=>{
+      ctx.fillStyle='#040210'; ctx.fillRect(0,0,W,H);
+      const cols=['#ff2266','#00ffcc','#aa44ff','#ffaa00','#0088ff'];
+      for(let i=0;i<30;i++){
+        ctx.strokeStyle=cols[i%5]; ctx.lineWidth=r()*2+0.5;
+        ctx.shadowBlur=15; ctx.shadowColor=cols[i%5];
+        ctx.globalAlpha=0.6+r()*0.4;
+        ctx.beginPath();
+        if(r()<0.5){ ctx.moveTo(r()*W,r()*H); ctx.lineTo(r()*W,r()*H); }
+        else{ const cx=r()*W,cy=r()*H,rx2=r()*60+10,ry2=r()*40+10; ctx.ellipse(cx,cy,rx2,ry2,r()*Math.PI,0,Math.PI*2); }
+        ctx.stroke();
+      }
+      ctx.shadowBlur=0; ctx.globalAlpha=1;
+    },
+    signal: ()=>{
+      ctx.fillStyle='#071208'; ctx.fillRect(0,0,W,H);
+      for(let i=0;i<H;i+=3){
+        const amp=r()*H*0.15+5;
+        ctx.strokeStyle=`rgba(142,180,160,${r()*0.7+0.15})`; ctx.lineWidth=0.8;
+        ctx.beginPath();
+        for(let x=0;x<W;x+=2){ const yy=i+Math.sin(x/18+r()*4)*amp; x===0?ctx.moveTo(x,yy):ctx.lineTo(x,yy); }
+        ctx.stroke();
+      }
+    },
+    pixel: ()=>{
+      ctx.fillStyle='#080814'; ctx.fillRect(0,0,W,H);
+      const ps=Math.max(4,Math.floor(W/50));
+      const pal=['#6644aa','#aa44cc','#4466ff','#44ccff','#220044','#110033','#8844ee','#cc66ff'];
+      for(let y=0;y<H;y+=ps) for(let x=0;x<W;x+=ps) if(r()<0.45){ ctx.fillStyle=pal[Math.floor(r()*pal.length)]; ctx.fillRect(x,y,ps,ps); }
+    },
+    illus: ()=>{
+      ctx.fillStyle='#0c160a'; ctx.fillRect(0,0,W,H);
+      for(let i=0;i<40;i++){
+        const x=r()*W,y=r()*H,s=r()*W*0.12+10;
+        const hue=80+r()*120;
+        ctx.fillStyle=`hsla(${hue},55%,${35+r()*30}%,0.75)`;
+        ctx.beginPath(); ctx.ellipse(x,y,s,s*(0.4+r()*0.7),r()*Math.PI,0,Math.PI*2); ctx.fill();
+      }
+      ctx.fillStyle='rgba(0,0,0,0.25)'; ctx.fillRect(0,0,W,H);
+    },
+    thermal: ()=>{
+      ctx.fillStyle='#080408'; ctx.fillRect(0,0,W,H);
+      for(let i=0;i<70;i++){
+        const x=r()*W,y=r()*H,rx2=r()*W*0.2+15,ry2=r()*H*0.15+10;
+        const t=r(); const hue=t<0.4?350:t<0.7?18:45;
+        const g=ctx.createRadialGradient(x,y,0,x,y,Math.max(rx2,ry2));
+        g.addColorStop(0,`hsla(${hue},95%,65%,0.55)`);
+        g.addColorStop(1,`hsla(${hue+20},70%,30%,0)`);
+        ctx.fillStyle=g; ctx.save(); ctx.scale(rx2/Math.max(rx2,ry2),ry2/Math.max(rx2,ry2));
+        ctx.beginPath(); ctx.arc(x*Math.max(rx2,ry2)/rx2,y*Math.max(rx2,ry2)/ry2,Math.max(rx2,ry2),0,Math.PI*2); ctx.fill(); ctx.restore();
+      }
+    },
+    bloom: ()=>{
+      ctx.fillStyle='#08080a'; ctx.fillRect(0,0,W,H);
+      for(let i=0;i<300;i++){
+        const a=r()*Math.PI*2,d=r()*Math.min(W,H)*0.48;
+        const cx=W/2+Math.cos(a)*d,cy=H/2+Math.sin(a)*d;
+        const hue=20+r()*80;
+        ctx.fillStyle=`hsla(${hue},85%,65%,${r()*0.55+0.1})`;
+        ctx.beginPath(); ctx.arc(cx,cy,r()*W*0.015+1,0,Math.PI*2); ctx.fill();
+      }
+    },
+    crystal: ()=>{
+      ctx.fillStyle='#040c18'; ctx.fillRect(0,0,W,H);
+      for(let i=0;i<20;i++){
+        const x=r()*W,y=r()*H,s=r()*W*0.15+10;
+        const pts=[];
+        for(let j=0;j<7;j++){const a=j/7*Math.PI*2+r()*0.6; pts.push([x+Math.cos(a)*s*(0.4+r()),y+Math.sin(a)*s*(0.4+r())]);}
+        const hue=200+r()*80;
+        ctx.fillStyle=`hsla(${hue},70%,55%,0.25)`; ctx.strokeStyle=`hsla(${hue},85%,80%,0.75)`; ctx.lineWidth=0.7;
+        ctx.beginPath(); ctx.moveTo(pts[0][0],pts[0][1]); pts.forEach(p=>ctx.lineTo(p[0],p[1])); ctx.closePath(); ctx.fill(); ctx.stroke();
+      }
+    },
+    amber: ()=>{
+      ctx.fillStyle='#0c0600'; ctx.fillRect(0,0,W,H);
+      for(let i=0;i<H;i+=2){
+        const v=r();
+        ctx.strokeStyle=`rgba(${170+v*85},${90+v*70},${15+v*25},${0.3+v*0.5})`; ctx.lineWidth=1+v*1.5;
+        ctx.beginPath(); ctx.moveTo(0,i); ctx.lineTo(W,i+(r()-0.5)*12); ctx.stroke();
+      }
+    },
+    fractal: ()=>{
+      ctx.fillStyle='#060810'; ctx.fillRect(0,0,W,H);
+      function branch(x,y,len,angle,depth){
+        if(depth<1||len<2) return;
+        const ex=x+Math.cos(angle)*len, ey=y+Math.sin(angle)*len;
+        const hue=200+depth*20;
+        ctx.strokeStyle=`hsla(${hue},70%,60%,${depth/8})`; ctx.lineWidth=depth*0.4;
+        ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(ex,ey); ctx.stroke();
+        branch(ex,ey,len*0.72,angle-0.4+r()*0.2,depth-1);
+        branch(ex,ey,len*0.72,angle+0.4+r()*0.2,depth-1);
+      }
+      branch(W/2,H*0.85,H*0.22,-Math.PI/2,8);
+    },
+    geo: ()=>{
+      ctx.fillStyle='#060608'; ctx.fillRect(0,0,W,H);
+      const step=Math.min(W,H)/8;
+      for(let x=0;x<W;x+=step) for(let y=0;y<H;y+=step){
+        if(r()<0.5){
+          const hue=r()*360;
+          ctx.fillStyle=`hsla(${hue},60%,50%,0.15)`; ctx.strokeStyle=`hsla(${hue},70%,70%,0.3)`; ctx.lineWidth=0.5;
+          ctx.beginPath();
+          if(r()<0.5){ ctx.rect(x+r()*step*0.2,y+r()*step*0.2,step*0.6,step*0.6); }
+          else{ ctx.arc(x+step/2,y+step/2,step*0.3,0,Math.PI*2); }
+          ctx.fill(); ctx.stroke();
+        }
+      }
+    },
+    waves: ()=>{
+      ctx.fillStyle='#040e14'; ctx.fillRect(0,0,W,H);
+      for(let i=0;i<25;i++){
+        const offset=r()*H;
+        const col=r()<0.5?`rgba(106,154,191,`:  `rgba(142,180,160,`;
+        ctx.strokeStyle=col+(0.15+r()*0.5)+')'; ctx.lineWidth=1+r()*2;
+        ctx.beginPath();
+        for(let x=0;x<W;x+=3){ const y2=offset+Math.sin(x/30+i)*30+Math.sin(x/15+i*2)*15; x===0?ctx.moveTo(x,y2):ctx.lineTo(x,y2); }
+        ctx.stroke();
+      }
+    }
+  };
+  (styles[style]||styles.chromatic)();
+}
+
+// DATA
+const ARTWORKS = [
+  {id:0,title:'Chromatic Dissolution No. 7',artist:'Luna Marchetti',style:'chromatic',cat:'abstract',likes:284,tags:['Abstract','Generative'],year:2025,desc:'A study in chromatic diffusion — light fragments through a synthetic prism, each wavelength finding its own trajectory through the void.'},
+  {id:1,title:'Neon Ruins',artist:'Reo Kato',style:'neon',cat:'3d',likes:147,tags:['3D Render','Neon'],year:2024,desc:'The remnants of a city that existed only in data. Neon light traces the architecture of a forgotten digital civilization.'},
+  {id:2,title:'Signal Garden',artist:'Aria Voss',style:'signal',cat:'generative',likes:92,tags:['Generative'],year:2025,desc:'Sine waves as living things — a garden of pure signal where frequency and amplitude determine form.'},
+  {id:3,title:'Void Lattice',artist:'Suki Park',style:'pixel',cat:'pixel',likes:68,tags:['Pixel Art'],year:2024,desc:'A pixel-by-pixel deconstruction of space itself. What remains when you reduce existence to 8×8 blocks?'},
+  {id:4,title:'Meridian Dream',artist:'Obi Nzé',style:'illus',cat:'illustration',likes:113,tags:['Illustration'],year:2025,desc:'At the meridian of sleep and waking, forms dissolve into pure color. An illustration of the hypnagogic state.'},
+  {id:5,title:'Thermal Echo',artist:'Petra Holst',style:'thermal',cat:'abstract',likes:201,tags:['Abstract','Photography'],year:2024,desc:'Body heat mapped to color temperature. We leave invisible traces in every space we inhabit — this is one of them.'},
+  {id:6,title:'Stochastic Bloom',artist:'Luna Marchetti',style:'bloom',cat:'generative',likes:74,tags:['Generative'],year:2025,desc:'Randomness cultivated. Ten thousand points released from the center, each following its own probability curve.'},
+  {id:7,title:'Crystal Shard IV',artist:'Reo Kato',style:'crystal',cat:'3d',likes:155,tags:['3D Render'],year:2025,desc:'The fourth in a series exploring crystalline geometry. Each shard is procedurally fractured from a perfect octahedron.'},
+  {id:8,title:'Amber Frequency',artist:'Aria Voss',style:'amber',cat:'abstract',likes:88,tags:['Abstract'],year:2024,desc:'Horizontal frequencies in amber and gold. Sound translated to color, rhythm translated to line.'},
+  {id:9,title:'Digital Bonsai',artist:'Suki Park',style:'fractal',cat:'generative',likes:203,tags:['Generative','Pixel Art'],year:2025,desc:'A fractal tree grown through L-system rules, each branch a recursive decision in the grammar of growth.'},
+  {id:10,title:'Geometric Reverie',artist:'Obi Nzé',style:'geo',cat:'abstract',likes:119,tags:['Abstract','Geometric'],year:2024,desc:'Simple shapes, complex conversations. Geometry as language — squares and circles in quiet dialogue.'},
+  {id:11,title:'Deep Current',artist:'Petra Holst',style:'waves',cat:'illustration',likes:166,tags:['Illustration','Abstract'],year:2025,desc:'Beneath the surface of any calm water, currents move with immense, patient power. This is their portrait.'},
+  {id:12,title:'Ultraviolet Protocol',artist:'Luna Marchetti',style:'neon',cat:'3d',likes:247,tags:['3D Render','Neon'],year:2025,desc:'Security protocols visualized as neon architecture. The invisible infrastructure of digital surveillance made luminous.'},
+  {id:13,title:'Entropy Garden',artist:'Reo Kato',style:'chromatic',cat:'abstract',likes:93,tags:['Abstract'],year:2024,desc:'Order degrading into beautiful chaos. A meditation on the second law of thermodynamics rendered in light.'},
+  {id:14,title:'Soft Machine',artist:'Aria Voss',style:'signal',cat:'generative',likes:178,tags:['Generative'],year:2025,desc:'William Burroughs as algorithm. The cut-up technique applied to sine waves — literature as signal.'},
+  {id:15,title:'Nocturne in Blue',artist:'Suki Park',style:'waves',cat:'illustration',likes:134,tags:['Illustration'],year:2024,desc:'A pixel requiem for the color blue. Each shade catalogued, every tone given its moment in the composition.'},
+];
+
+const ARTISTS = [
+  {name:'Luna Marchetti',handle:'@luna.art',init:'L',color:'rgba(201,169,110,0.15)',tcolor:'#c9a96e',genre:'Generative · Abstract',works:47,likes:2100,followers:312,bio:'Berlin-based generative artist working at the intersection of mathematics and visual beauty. Her work explores chromatic dissolution and stochastic processes.',tags:['Abstract','Generative','Chromatic'],bannerStyle:'chromatic',bannerSeed:42},
+  {name:'Reo Kato',handle:'@reokato',init:'R',color:'rgba(142,180,160,0.15)',tcolor:'#8eb4a0',genre:'3D Render · Neon',works:29,likes:1400,followers:208,bio:'Tokyo-born 3D artist rendering the afterglow of fictional architectures. Specializes in neon-lit ruins and crystalline geometry.',tags:['3D Render','Neon','Crystal'],bannerStyle:'neon',bannerSeed:17},
+  {name:'Aria Voss',handle:'@aria.voss',init:'A',color:'rgba(201,169,110,0.15)',tcolor:'#c9a96e',genre:'Generative · Signal Art',works:61,likes:980,followers:175,bio:'Amsterdam-based data artist and coder. Transforms raw signal data into visual compositions using custom algorithms and Processing.',tags:['Generative','Signal','Data Art'],bannerStyle:'signal',bannerSeed:93},
+  {name:'Suki Park',handle:'@sukipark',init:'S',color:'rgba(106,154,191,0.15)',tcolor:'#6a9abf',genre:'Pixel Art · Game Art',works:88,likes:3200,followers:541,bio:'Seoul-based pixel artist with a background in indie game development. Creates worlds one pixel at a time, blending nostalgia with contemporary themes.',tags:['Pixel Art','Game Art','Retro'],bannerStyle:'pixel',bannerSeed:55},
+  {name:'Obi Nzé',handle:'@obinze',init:'O',color:'rgba(142,180,160,0.15)',tcolor:'#8eb4a0',genre:'Illustration · Character',works:34,likes:750,followers:130,bio:'Lagos-based digital illustrator. Creates organic, flowing illustrations that draw from African art traditions and contemporary digital aesthetics.',tags:['Illustration','Character','Digital'],bannerStyle:'illus',bannerSeed:28},
+  {name:'Petra Holst',handle:'@petra.holst',init:'P',color:'rgba(196,122,122,0.15)',tcolor:'#c47a7a',genre:'Abstract · Photography',works:22,likes:610,followers:98,bio:'Stockholm-based artist working with thermal imaging and long-exposure photography. Explores invisible energies and the residue of presence.',tags:['Abstract','Photography','Thermal'],bannerStyle:'thermal',bannerSeed:71},
+];
+
+// NAVIGATION
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a=>a.classList.remove('active'));
+  document.getElementById('page-'+page).classList.add('active');
+  document.getElementById('nav-'+page).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+  initPage(page);
+}
+
+function initPage(page) {
+  if(page==='home') initHome();
+  if(page==='gallery') initGallery();
+  if(page==='artists') initArtists();
+  if(page==='about') initAbout();
+}
+
+// HOME
+function initHome() {
+  // Hero canvas
+  const hc = document.getElementById('hero-canvas');
+  if(hc && !hc.dataset.drawn) {
+    hc.dataset.drawn = '1';
+    hc.width = hc.offsetWidth||1200; hc.height = hc.offsetHeight||700;
+    drawArt(hc, 999, 'chromatic', hc.width, hc.height);
+  }
+  // CTA canvas
+  const cc = document.getElementById('cta-canvas');
+  if(cc && !cc.dataset.drawn) {
+    cc.dataset.drawn = '1';
+    cc.width = cc.offsetWidth||900; cc.height = cc.offsetHeight||200;
+    drawArt(cc, 888, 'bloom', cc.width, cc.height);
+  }
+  // Marquee
+  const mt = document.getElementById('marquee-track');
+  if(mt && !mt.dataset.built) {
+    mt.dataset.built='1';
+    const items = ['Abstract','3D Render','Generative','Pixel Art','Illustration','Photography','Mixed Media','NFT Art','Motion Graphics','Concept Art'];
+    let html='';
+    for(let rep=0;rep<4;rep++) items.forEach(i=>{ html+=`<div class="marquee-item"><span class="marquee-dot"></span>${i}</div>`; });
+    mt.innerHTML=html;
+  }
+  // Featured bento
+  const fb = document.getElementById('featured-bento');
+  if(fb && !fb.dataset.built) {
+    fb.dataset.built='1';
+    const picks = [0,1,2,5,9,11];
+    const sizes = ['span-col','','','','',''];
+    fb.innerHTML = picks.map((idx,i)=>{
+      const a = ARTWORKS[idx];
+      return `<div class="art-cell ${sizes[i]||''}" onclick="openModal(${idx})">
+        <canvas id="bento-c${idx}"></canvas>
+        <button class="art-likes" id="bl-${idx}" onclick="event.stopPropagation();toggleBentoLike(${idx})">
+          <span class="heart-icon">♡</span> <span id="bn-${idx}">${a.likes}</span>
+        </button>
+        <div class="art-overlay">
+          <div class="art-overlay-title">${a.title}</div>
+          <div class="art-overlay-artist">${a.artist}</div>
+          <div class="art-overlay-tags">${a.tags.map(t=>`<span class="art-tag">${t}</span>`).join('')}</div>
+        </div>
+      </div>`;
+    }).join('');
+    setTimeout(()=>{
+      picks.forEach(idx=>{
+        const c = document.getElementById('bento-c'+idx);
+        if(c){ const p=c.parentElement; drawArt(c, idx*13+7, ARTWORKS[idx].style, p.offsetWidth, p.offsetHeight||280); }
+      });
+    },50);
+  }
+  // Home artists
+  const ha = document.getElementById('home-artists');
+  if(ha && !ha.dataset.built) {
+    ha.dataset.built='1';
+    ha.innerHTML = ARTISTS.slice(0,4).map(a=>`
+      <div class="artist-card" onclick="navigate('artists')">
+        <div class="artist-avatar" style="background:${a.color};color:${a.tcolor};">${a.init}</div>
+        <div class="artist-name">${a.name}</div>
+        <div class="artist-handle">${a.handle}</div>
+        <div class="artist-genre">${a.genre}</div>
+        <div class="artist-divider"></div>
+        <div class="artist-stats">
+          <div class="a-stat"><strong>${a.works}</strong>Works</div>
+          <div class="a-stat"><strong>${(a.likes/1000).toFixed(1)}k</strong>Likes</div>
+          <div class="a-stat"><strong>${a.followers}</strong>Followers</div>
+        </div>
+      </div>`).join('');
+  }
+}
+
+let bentoLikes = {};
+function toggleBentoLike(idx) {
+  bentoLikes[idx] = !bentoLikes[idx];
+  const btn = document.getElementById('bl-'+idx);
+  const num = document.getElementById('bn-'+idx);
+  btn.classList.toggle('liked', bentoLikes[idx]);
+  btn.querySelector('.heart-icon').textContent = bentoLikes[idx]?'♥':'♡';
+  num.textContent = ARTWORKS[idx].likes + (bentoLikes[idx]?1:0);
+}
+
+// GALLERY
+let galleryLikes = {};
+let galleryPage = 0;
+
+function initGallery() {
+  galleryPage = 0;
+  const gg = document.getElementById('gallery-grid');
+  if(gg) { gg.innerHTML=''; buildGalleryCards(gg, 0, 8); }
+}
+
+function buildGalleryCards(grid, start, count) {
+  const visible = ARTWORKS.slice(start, start+count);
+  visible.forEach((a,ii)=>{
+    const idx = start+ii;
+    const div = document.createElement('div');
+    div.className = 'gallery-card';
+    div.innerHTML = `
+      <div class="gc-canvas-wrap">
+        <canvas id="gc-${idx}" height="180"></canvas>
+        <div class="gc-overlay">
+          <button class="gc-action-btn" onclick="openModal(${a.id})" title="View">⊕</button>
+          <button class="gc-action-btn" onclick="toggleGalleryLike(${a.id});event.stopPropagation()" title="Like">♡</button>
+        </div>
+      </div>
+      <div class="gc-info">
+        <div class="gc-title">${a.title}</div>
+        <div class="gc-artist">${a.artist} · ${a.year}</div>
+        <div class="gc-footer">
+          <span class="gc-tag">${a.tags[0]}</span>
+          <button class="gc-likes" id="gcl-${a.id}" onclick="toggleGalleryLike(${a.id})">♡ <span id="gcn-${a.id}">${a.likes}</span></button>
+        </div>
+      </div>`;
+    grid.appendChild(div);
+    setTimeout(()=>{ const c=document.getElementById('gc-'+idx); if(c) drawArt(c, a.id*17+3, a.style, c.offsetWidth, 180); }, 80+ii*30);
+  });
+}
+
+function loadMoreGallery() {
+  galleryPage++;
+  const gg = document.getElementById('gallery-grid');
+  if(gg) {
+    const start = (galleryPage+1)*8 % ARTWORKS.length;
+    buildGalleryCards(gg, start, 8);
+    showToast('✦ Loaded more artworks');
+  }
+}
+
+function toggleGalleryLike(id) {
+  galleryLikes[id] = !galleryLikes[id];
+  const btn = document.getElementById('gcl-'+id);
+  const num = document.getElementById('gcn-'+id);
+  if(btn){ btn.classList.toggle('liked', galleryLikes[id]); btn.innerHTML = (galleryLikes[id]?'♥ ':'♡ ')+`<span id="gcn-${id}">${ARTWORKS[id].likes+(galleryLikes[id]?1:0)}</span>`; }
+}
+
+function filterGallery(el, cat) {
+  document.querySelectorAll('.filter-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  const gg = document.getElementById('gallery-grid');
+  if(!gg) return;
+  gg.innerHTML='';
+  const filtered = cat==='all' ? ARTWORKS : ARTWORKS.filter(a=>a.cat===cat||a.tags.some(t=>t.toLowerCase().includes(cat)));
+  filtered.forEach((a,idx)=>{
+    const div = document.createElement('div');
+    div.className = 'gallery-card';
+    div.innerHTML=`<div class="gc-canvas-wrap"><canvas id="gf-${a.id}" height="180"></canvas><div class="gc-overlay"><button class="gc-action-btn" onclick="openModal(${a.id})">⊕</button></div></div>
+    <div class="gc-info"><div class="gc-title">${a.title}</div><div class="gc-artist">${a.artist}</div>
+    <div class="gc-footer"><span class="gc-tag">${a.tags[0]}</span><button class="gc-likes" onclick="toggleGalleryLike(${a.id})">♡ ${a.likes}</button></div></div>`;
+    gg.appendChild(div);
+    setTimeout(()=>{ const c=document.getElementById('gf-'+a.id); if(c) drawArt(c,a.id*17+3,a.style,c.offsetWidth,180); },80+idx*30);
+  });
+  showToast(`✦ Showing ${filtered.length} works`);
+}
+
+// ARTISTS
+function initArtists() {
+  const ag = document.getElementById('artists-grid');
+  if(ag && !ag.dataset.built) {
+    ag.dataset.built='1';
+    ag.innerHTML = ARTISTS.map((a,i)=>`
+      <div class="artist-full-card" onclick="showToast('Opening ${a.name}\\'s profile...')">
+        <div class="afc-banner"><canvas id="afcb-${i}"></canvas></div>
+        <div class="afc-body">
+          <div class="afc-avatar" style="background:${a.color};color:${a.tcolor};">${a.init}</div>
+          <div class="afc-name">${a.name}</div>
+          <div class="afc-handle">${a.handle}</div>
+          <p class="afc-bio">${a.bio}</p>
+          <div class="afc-tags">${a.tags.map(t=>`<span class="afc-tag">${t}</span>`).join('')}</div>
+          <div class="afc-stats">
+            <div class="afc-stat"><strong>${a.works}</strong><span>Works</span></div>
+            <div class="afc-divider"></div>
+            <div class="afc-stat"><strong>${(a.likes/1000).toFixed(1)}k</strong><span>Likes</span></div>
+            <div class="afc-divider"></div>
+            <div class="afc-stat"><strong>${a.followers}</strong><span>Followers</span></div>
+          </div>
+        </div>
+      </div>`).join('');
+    setTimeout(()=>{
+      ARTISTS.forEach((a,i)=>{ const c=document.getElementById('afcb-'+i); if(c) drawArt(c,a.bannerSeed,a.bannerStyle,c.offsetWidth,100); });
+    },100);
+  }
+}
+
+function setArtistFilter(el) {
+  document.querySelectorAll('#page-artists .filter-pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  showToast('✦ Filtering artists by: '+el.textContent);
+}
+
+// ABOUT
+function initAbout() {
+  const ac = document.getElementById('about-canvas');
+  if(ac && !ac.dataset.drawn) {
+    ac.dataset.drawn='1';
+    ac.width=ac.offsetWidth||600; ac.height=ac.offsetHeight||420;
+    drawArt(ac, 777, 'fractal', ac.width, ac.height);
+  }
+}
+
+// MODAL
+function openModal(id) {
+  const a = ARTWORKS[id];
+  if(!a) return;
+  document.getElementById('modal-title').textContent = a.title;
+  document.getElementById('modal-meta').innerHTML=`
+    <div class="modal-meta-item"><span class="modal-meta-label">Artist</span>${a.artist}</div>
+    <div class="modal-meta-item"><span class="modal-meta-label">Year</span>${a.year}</div>
+    <div class="modal-meta-item"><span class="modal-meta-label">Category</span>${a.cat}</div>
+    <div class="modal-meta-item"><span class="modal-meta-label">Likes</span>${a.likes}</div>`;
+  document.getElementById('modal-desc').textContent = a.desc;
+  const mc = document.getElementById('modal-canvas');
+  drawArt(mc, id*13+7, a.style, 712, 360);
+  document.getElementById('modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+
+function closeModal(e) {
+  if(!e||e.target===document.getElementById('modal')){
+    document.getElementById('modal').classList.remove('open');
+    document.body.style.overflow='';
+  }
+}
+
+// SUBMIT
+function handleFileSelect(e) {
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = document.getElementById('preview-img');
+    img.src = ev.target.result;
+    img.style.display='block';
+    document.querySelector('.dz-icon').style.display='none';
+    document.querySelector('.dz-title').style.display='none';
+    document.querySelector('.dz-sub').style.display='none';
+  };
+  reader.readAsDataURL(file);
+}
+
+function toggleTag(btn) { btn.classList.toggle('selected'); }
+
+function submitArtwork() {
+  const title = document.getElementById('art-title').value;
+  const artist = document.getElementById('art-artist').value;
+  const cat = document.getElementById('art-category').value;
+  if(!title||!artist||!cat){ showToast('⚠ Please fill in required fields'); return; }
+  document.getElementById('submit-form-card').style.display='none';
+  document.getElementById('success-state').style.display='block';
+}
+
+function resetForm() {
+  document.getElementById('submit-form-card').style.display='block';
+  document.getElementById('success-state').style.display='none';
+  document.getElementById('art-title').value='';
+  document.getElementById('art-artist').value='';
+  document.getElementById('art-category').value='';
+  document.getElementById('art-desc').value='';
+  document.getElementById('preview-img').style.display='none';
+  document.querySelectorAll('.tag-sel-btn.selected').forEach(b=>b.classList.remove('selected'));
+}
+
+// TOAST
+let toastTimer;
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>toast.classList.remove('show'), 3000);
+}
+
+// INIT
+window.addEventListener('load', ()=>{
+  initHome();
+  // Resize hero canvas
+  const hc=document.getElementById('hero-canvas');
+  if(hc){ hc.width=window.innerWidth; hc.height=window.innerHeight-64; drawArt(hc,999,'chromatic',hc.width,hc.height); }
+  const cc=document.getElementById('cta-canvas');
+  if(cc){ cc.width=cc.offsetWidth; cc.height=cc.offsetHeight||220; drawArt(cc,888,'bloom',cc.width,cc.height); }
+});
+
+// Keyboard
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeModal();
+});
+</script>
+</body>
+</html>
